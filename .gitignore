@@ -1,0 +1,7 @@
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+# Surowe pliki pobiera się z Kaggle; data/processed trafia do repo, bo czyta je dashboard
+data/raw/*
+!data/raw/.gitkeep
