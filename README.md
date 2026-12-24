@@ -2,7 +2,7 @@
 
 Projekt na danych brazylijskiego marketplace'u Olist (ok. 100 tys. zamówień z lat 2016–2018). Sprawdzam w nim, skąd biorą się opóźnienia dostaw, które kategorie robią największą sprzedaż i czy spóźniona paczka zniechęca klienta do kolejnych zakupów.
 
-[Notebook](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
+[Dashboard na żywo](https://olist-dostawy-retencja.streamlit.app) · [Notebook](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
 
 ## Rekomendacje biznesowe i wpływ (Business Impact)
 
