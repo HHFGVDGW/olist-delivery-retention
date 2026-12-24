@@ -2,7 +2,7 @@
 
 Analiza ok. 100 tys. zamówień z brazylijskiego marketplace'u: SQL, Python i interaktywny dashboard.
 
-**[Dashboard na żywo](https://TWOJ-LINK.streamlit.app)** · [Notebook z wykresami](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
+[Notebook z wykresami](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
 
 ## Rekomendacje biznesowe i wpływ (Business Impact)
 
@@ -42,11 +42,10 @@ Analiza ok. 100 tys. zamówień z brazylijskiego marketplace'u: SQL, Python i in
 
 ## Dashboard
 
-<!-- Zapisz zrzuty w docs/img pod tymi nazwami i usuń znaczniki komentarza:
 ![Dostawy](docs/img/dostawy.png)
 ![Kategorie](docs/img/kategorie.png)
 ![Retencja](docs/img/retencja.png)
--->
+![Sezonowość](docs/img/sezonowosc.png)
 
 Filtry: miesiąc zakupu, stan klienta, kategoria produktu. Karty KPI i cztery zakładki, po jednej na pytanie biznesowe. Każdą tabelę można pobrać jako CSV.
 
