@@ -1,9 +1,3 @@
-"""Wylicza sekcję Business Impact z danych i wstawia ją do README.md.
-
-Użycie: python -m src.report
-Dzięki temu żadna liczba w README nie jest wpisana ręcznie.
-"""
-
 import re
 
 import pandas as pd
@@ -15,8 +9,7 @@ from src.metrics import daily_anomalies, retention_summary, two_proportion_p
 
 START, END = "<!-- IMPACT:START -->", "<!-- IMPACT:END -->"
 
-# Założenia scenariuszy: jawne i łatwe do podważenia na rozmowie.
-RETENTION_UPLIFT_PP = 1.0  # o tyle punktów procentowych rośnie odsetek powrotów
+RETENTION_UPLIFT_PP = 1.0
 WORST_MONTHS = 3
 
 
@@ -34,7 +27,6 @@ def compute(orders: pd.DataFrame, items: pd.DataFrame) -> dict:
         "late_pct": 100 * orders["is_late"].mean(),
     }
 
-    # 1. Opóźnienia: stany z segmentu "priorytet" sprowadzone do średniej krajowej
     states = res["delay_by_state"]
     priority = states[states["segment"] == "priorytet"]
     biggest = states.iloc[0]
@@ -61,7 +53,6 @@ def compute(orders: pd.DataFrame, items: pd.DataFrame) -> dict:
         "avoided_bad": excess * (bad[1] - bad[0]),
     }
 
-    # 2. Kategorie: sprowadzenie frachtu powyżej mediany klasy A do tej mediany
     cat = res["category_pareto"]
     a = cat[cat["abc_class"] == "A"]
     target = a["freight_share_pct"].median() / 100
@@ -78,7 +69,6 @@ def compute(orders: pd.DataFrame, items: pd.DataFrame) -> dict:
         "freight_saving": (costly["freight"] - costly["gmv"] * target / (1 - target)).sum(),
     }
 
-    # 3. Retencja
     s = retention_summary(res["retention_by_cohort"]).set_index("first_delivery")
     ok, bad_first = s.loc["w terminie"], s.loc["po terminie"]
     customers = s["customers"].sum()
@@ -92,7 +82,6 @@ def compute(orders: pd.DataFrame, items: pd.DataFrame) -> dict:
         "extra_gmv": customers * RETENTION_UPLIFT_PP / 100 * m["gmv"] / len(orders),
     }
 
-    # 4. Sezonowość: najgorsze miesiące sprowadzone do mediany miesięcznej
     month = res["monthly_trend"]
     worst = month.nlargest(WORST_MONTHS, "late_pct")
     peak = month.loc[month["gmv"].idxmax()]

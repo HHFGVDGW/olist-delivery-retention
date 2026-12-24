@@ -1,8 +1,8 @@
-# Olist: dostawy, sprzedaż i retencja w e-commerce
+# Olist: dostawy, sprzedaż i retencja
 
-Analiza ok. 100 tys. zamówień z brazylijskiego marketplace'u: SQL, Python i interaktywny dashboard.
+Projekt na danych brazylijskiego marketplace'u Olist (ok. 100 tys. zamówień z lat 2016–2018). Sprawdzam w nim, skąd biorą się opóźnienia dostaw, które kategorie robią największą sprzedaż i czy spóźniona paczka zniechęca klienta do kolejnych zakupów.
 
-[Notebook z wykresami](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
+[Notebook](https://nbviewer.org/github/HHFGVDGW/olist-delivery-retention/blob/main/notebooks/eda.ipynb) · [Zapytania SQL](sql/queries.sql)
 
 ## Rekomendacje biznesowe i wpływ (Business Impact)
 
@@ -47,73 +47,41 @@ Analiza ok. 100 tys. zamówień z brazylijskiego marketplace'u: SQL, Python i in
 ![Retencja](docs/img/retencja.png)
 ![Sezonowość](docs/img/sezonowosc.png)
 
-Filtry: miesiąc zakupu, stan klienta, kategoria produktu. Karty KPI i cztery zakładki, po jednej na pytanie biznesowe. Każdą tabelę można pobrać jako CSV.
+Dane można filtrować po miesiącu, stanie i kategorii, a tabele pobrać jako CSV.
 
-## Pytania biznesowe
+## Dane
 
-1. Które stany odpowiadają za opóźnienia, kto je powoduje i jak wiążą się z ocenami?
-2. Które kategorie budują GMV, a w których fracht zjada największą część koszyka?
-3. Czy klient po spóźnionej pierwszej dostawie rzadziej wraca?
-4. Kiedy występują szczyty sprzedaży i czy pogarszają terminowość?
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), licencja CC BY-NC-SA 4.0. Używam 7 z 9 plików, bez geolokalizacji i płatności. W `data/processed` leży przetworzona wersja na tej samej licencji.
 
-## Dane i stack
+## Jak to działa
 
-[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce): zanonimizowane zamówienia z lat 2016–2018, licencja CC BY-NC-SA 4.0. Projekt korzysta z 7 z 9 plików (bez geolokalizacji i płatności). `data/processed` zawiera przetworzoną wersję tych danych na tej samej licencji.
+Python i pandas czyszczą dane, SQLite liczy wyniki, a Plotly i Streamlit je pokazują. W zapytaniach są CTE, funkcje okienkowe (`RANK`, `ROW_NUMBER`, `LAG`, `SUM() OVER`) i `CASE WHEN`. Testy porównują wyniki SQL z tym samym policzonym w pandas.
 
-**Stack:** Python, pandas, SQLite, Plotly, Streamlit, pytest.
+Kilka decyzji, które wpływają na wyniki:
 
-## Użyte techniki
+- Retencję liczę po `customer_unique_id`, bo `customer_id` jest inne przy każdym zamówieniu. Biorę tylko klientów, których widać w danych przez pełne 180 dni.
+- W zbiorze nie ma kosztu towaru, więc zamiast marży pokazuję udział frachtu w koszyku.
+- Opóźnienie liczę w dniach. Obiecany termin ma w danych godzinę 00:00, więc porównanie co do godziny zawyżałoby odsetek spóźnień z 6,8% do 8,1%.
 
-| Obszar | Co zostało użyte |
-|---|---|
-| SQL | CTE, `RANK`, `ROW_NUMBER`, `LAG`, `SUM() OVER` (suma narastająca, YTD, udział w całości), średnia krocząca z ramką `ROWS BETWEEN`, okna na agregatach, `CASE WHEN`, `NULLIF`, parametry |
-| Czyszczenie | log decyzji z liczbą rekordów, deduplikacja recenzji, niemożliwe sekwencje dat, wartości skrajne według granic Tukeya |
-| Statystyka | przedziały Wilsona, test dwóch odsetków, wykrywanie anomalii medianą i MAD |
-| Jakość kodu | wspólne moduły dla notebooka i dashboardu, testy porównujące SQL z pandas |
+## Uruchomienie
 
-Ważniejsze decyzje analityczne:
-
-- **Retencja** liczona po `customer_unique_id` i tylko dla klientów z pełnymi 180 dniami obserwacji. Bez tego najnowsze kohorty wyglądałyby sztucznie źle.
-- **Fracht zamiast marży:** zbiór nie zawiera kosztu towaru, więc marży nie da się uczciwie policzyć.
-- **Opóźnienie** to różnica dat kalendarzowych. Obiecany termin ma godzinę 00:00, więc porównanie z godziną zawyżałoby odsetek spóźnień z 6,8% do 8,1%.
-
-## Uruchomienie lokalne
-
-Wymagany Python 3.11 lub nowszy.
+Potrzebny jest Python 3.11 lub nowszy.
 
 ```bash
 git clone https://github.com/HHFGVDGW/olist-delivery-retention.git
 cd olist-delivery-retention
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-
-# Pobierz zbiór z Kaggle i rozpakuj pliki CSV do data/raw
-python -m src.data               # czyszczenie, zapis do data/processed
-python -m src.report             # wylicza sekcję Business Impact w README
-streamlit run app.py             # dashboard
-
-pytest                           # testy
-jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
+streamlit run app.py
 ```
 
-## Struktura
+Żeby przeliczyć wszystko od zera, trzeba pobrać pliki CSV z Kaggle do `data/raw` i uruchomić:
 
-```
-├── app.py                 dashboard Streamlit
-├── sql/queries.sql        4 zapytania analityczne
-├── notebooks/eda.ipynb    analiza krok po kroku
-├── src/
-│   ├── config.py          ścieżki i założenia
-│   ├── data.py            wczytanie, czyszczenie, cechy
-│   ├── db.py              uruchamianie SQL w SQLite
-│   ├── metrics.py         wskaźniki i statystyka
-│   ├── charts.py          wykresy Plotly
-│   └── report.py          liczby w sekcji Business Impact
-├── tests/                 testy na danych syntetycznych
-└── data/                  raw (poza repo) i processed
+```bash
+python -m src.data
+python -m src.report
+pytest
 ```
 
 ## Ograniczenia
 
-Zależności są korelacyjne, a nie przyczynowe. Analiza obejmuje tylko zamówienia dostarczone, więc skala problemów logistycznych jest raczej zaniżona. Dane kończą się w 2018 roku.
+Wyniki pokazują korelacje, a nie przyczyny. Analizuję tylko dostarczone zamówienia, więc skala problemów z logistyką jest raczej zaniżona. Dane kończą się w 2018 roku.

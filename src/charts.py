@@ -1,5 +1,3 @@
-"""Wykresy Plotly używane w notebooku i w dashboardzie."""
-
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -140,7 +138,7 @@ def retention_by_cohort(cohorts: pd.DataFrame, min_customers: int = 30) -> go.Fi
     d = cohorts.groupby("cohort_month", as_index=False).agg(
         customers=("customers", "sum"), return_pct=("cohort_return_pct", "first")
     )
-    d = d[d["customers"] >= min_customers]  # w kohortach po 1–2 osoby odsetek nic nie znaczy
+    d = d[d["customers"] >= min_customers]
     fig = go.Figure(
         go.Scatter(
             x=d["cohort_month"], y=d["return_pct"], mode="lines+markers",

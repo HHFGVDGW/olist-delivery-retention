@@ -1,8 +1,3 @@
-"""Wczytanie surowych plików Olist, czyszczenie i inżynieria cech.
-
-Użycie: python -m src.data
-"""
-
 from pathlib import Path
 
 import pandas as pd
@@ -33,21 +28,17 @@ def load_raw(raw_dir: Path = RAW_DIR) -> dict[str, pd.DataFrame]:
             f"Brak plików w {raw_dir}: {', '.join(missing)}. "
             "Pobierz zbiór: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
         )
-    # utf-8-sig usuwa BOM z pliku tłumaczeń
     return {k: pd.read_csv(raw_dir / f, encoding="utf-8-sig") for k, f in RAW_FILES.items()}
 
 
 def upper_fence(s: pd.Series, k: float = 3.0) -> float:
-    """Górna granica Tukeya; k=3 oznacza tylko skrajne odstępstwa."""
     q1, q3 = s.quantile([0.25, 0.75])
     return q3 + k * (q3 - q1)
 
 
 def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Zwraca (orders, items, quality): dwie tabele analityczne i log jakości danych."""
     log: list[tuple[str, int, str]] = []
 
-    # --- Zamówienia: tylko dostarczone, z kompletem dat ---
     orders = raw["orders"].drop_duplicates("order_id").copy()
     for col in ORDER_DATES:
         orders[col] = pd.to_datetime(orders[col], errors="coerce")
@@ -60,11 +51,10 @@ def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, p
     log.append(("Dostarczone, ale bez daty dostawy", int(no_date.sum()), "usunięte"))
     orders = orders[~no_date]
 
-    # --- Pozycje: kategorie po angielsku, braki jako jawna kategoria ---
     products = raw["products"].merge(raw["translation"], on="product_category_name", how="left")
     products["category"] = (
         products["product_category_name_english"]
-        .fillna(products["product_category_name"])  # kategorie bez tłumaczenia
+        .fillna(products["product_category_name"])
         .fillna("unknown")
     )
     items = (
@@ -88,7 +78,6 @@ def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, p
         )
     )
 
-    # --- Recenzje: ostatnia ocena na zamówienie ---
     reviews = raw["reviews"].loc[lambda d: d["order_id"].isin(orders["order_id"])]
     n_dup = int(reviews.duplicated("order_id").sum())
     log.append(("Dodatkowe recenzje tego samego zamówienia", n_dup, "zostaje najnowsza"))
@@ -98,7 +87,6 @@ def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, p
         .drop_duplicates("order_id", keep="last")
     )
 
-    # --- Tabela zamówień ---
     per_order = items.groupby("order_id").agg(
         gmv=("price", "sum"), freight=("freight", "sum"), shipping_limit=("shipping_limit_date", "max")
     )
@@ -117,7 +105,6 @@ def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, p
     shipped = orders["order_delivered_carrier_date"]
     delivered = orders["order_delivered_customer_date"]
 
-    # Termin to dzień kalendarzowy, więc porównujemy daty bez godzin.
     delay = (delivered.dt.normalize() - orders["order_estimated_delivery_date"].dt.normalize()).dt.days
     delivery_days = (delivered - bought).dt.total_seconds() / 86400
     handling_days = (shipped - bought).dt.total_seconds() / 86400
@@ -134,7 +121,6 @@ def prepare(raw: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame, p
         )
     )
 
-    # Krótkie klucze liczbowe zamiast 32-znakowych hashy zmniejszają plik kilkukrotnie.
     orders["order_key"] = range(1, len(orders) + 1)
     orders_out = pd.DataFrame(
         {

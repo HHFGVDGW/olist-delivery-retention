@@ -1,5 +1,3 @@
-"""Dashboard Olist. Uruchomienie: streamlit run app.py"""
-
 import pandas as pd
 import streamlit as st
 
@@ -22,7 +20,7 @@ def get_data() -> tuple[pd.DataFrame, pd.DataFrame]:
 def apply_filters(
     period: tuple[str, str], states: tuple[str, ...], categories: tuple[str, ...]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Oznacza rekordy kolumną in_scope. Nie usuwa ich, bo retencja wymaga pełnej historii klienta."""
+    """Retencja wymaga pełnej historii klienta, więc filtry tylko oznaczają rekordy."""
     orders, items = get_data()
     items_mask = items["category"].isin(categories) if categories else pd.Series(True, items.index)
     orders_mask = orders["month"].between(*period)
@@ -68,7 +66,6 @@ if not (PROCESSED_DIR / "orders.csv.gz").exists():
 
 all_orders, all_items = get_data()
 
-# --- Filtry ---
 with st.sidebar:
     st.header("Filtry")
     months = sorted(m for m in all_orders["month"].unique() if FIRST_MONTH <= m <= LAST_MONTH)
@@ -96,7 +93,6 @@ if orders.empty:
     st.warning("Brak zamówień dla wybranych filtrów. Poszerz zakres.")
     st.stop()
 
-# --- KPI ---
 gmv = items["price"].sum()
 retention = retention_summary(res["retention_by_cohort"])
 observed = retention["customers"].sum()
@@ -114,7 +110,6 @@ kpis[5].metric(
     help="Liczone tylko dla klientów, których można było obserwować przez pełne okno",
 )
 
-# --- Pytania biznesowe ---
 delivery, category, returning, season = st.tabs(["Dostawy", "Kategorie", "Retencja", "Sezonowość"])
 
 with delivery:

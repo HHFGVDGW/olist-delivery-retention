@@ -1,5 +1,3 @@
-"""Wskaźniki i proste statystyki wspólne dla notebooka, dashboardu i README."""
-
 import math
 
 import pandas as pd
@@ -17,7 +15,6 @@ DELAY_LABELS = [
 
 
 def score_by_delay(orders: pd.DataFrame) -> pd.DataFrame:
-    """Średnia ocena i odsetek ocen 1–2 w przedziałach opóźnienia."""
     rated = orders.dropna(subset=["review_score"])
     bins = [-math.inf, -8, -1, 0, 3, 7, math.inf]
     bucket = pd.cut(rated["delay_days"], bins=bins, labels=DELAY_LABELS)
@@ -31,10 +28,7 @@ def score_by_delay(orders: pd.DataFrame) -> pd.DataFrame:
 
 
 def daily_anomalies(orders: pd.DataFrame, z: float = ANOMALY_Z) -> pd.DataFrame:
-    """Odporny z-score względem 28-dniowej mediany.
-
-    Mediana i MAD zamiast średniej i odchylenia: sam szczyt nie zawyża progu, który ma go wykryć.
-    """
+    """Mediana i MAD, bo średnia i odchylenie rosną razem ze szczytem."""
     daily = orders.groupby("purchase_date").size()
     daily.index = pd.to_datetime(daily.index)
     daily = daily.asfreq("D", fill_value=0).rename("orders").to_frame()
@@ -47,7 +41,6 @@ def daily_anomalies(orders: pd.DataFrame, z: float = ANOMALY_Z) -> pd.DataFrame:
 
 
 def wilson_ci(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% przedział ufności dla odsetka, w procentach."""
     if n == 0:
         return math.nan, math.nan
     p = successes / n
@@ -57,7 +50,6 @@ def wilson_ci(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def two_proportion_p(x1: int, n1: int, x2: int, n2: int) -> float:
-    """Dwustronna wartość p testu z dla dwóch odsetków."""
     if min(n1, n2) == 0:
         return math.nan
     pooled = (x1 + x2) / (n1 + n2)
@@ -66,7 +58,6 @@ def two_proportion_p(x1: int, n1: int, x2: int, n2: int) -> float:
 
 
 def retention_summary(cohorts: pd.DataFrame) -> pd.DataFrame:
-    """Powroty klientów po pierwszej dostawie w terminie i po terminie, z przedziałem ufności."""
     out = cohorts.groupby("first_delivery")[["customers", "returned"]].sum()
     out = out.reindex(["w terminie", "po terminie"], fill_value=0)
     out["return_pct"] = 100 * out["returned"] / out["customers"].where(out["customers"] > 0)

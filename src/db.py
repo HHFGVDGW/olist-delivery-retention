@@ -1,5 +1,3 @@
-"""Uruchamianie zapytań z sql/queries.sql na bazie SQLite w pamięci."""
-
 import re
 import sqlite3
 
@@ -16,7 +14,6 @@ def load_queries() -> dict[str, str]:
 def run_queries(
     orders: pd.DataFrame, items: pd.DataFrame, min_orders: int = MIN_ORDERS
 ) -> dict[str, pd.DataFrame]:
-    """Zwraca wynik każdego zapytania. Opcjonalna kolumna in_scope zawęża analizę do filtrów."""
     params = {
         "min_orders": min_orders,
         "horizon": RETENTION_DAYS,

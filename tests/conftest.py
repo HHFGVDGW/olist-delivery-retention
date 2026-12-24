@@ -1,5 +1,3 @@
-"""Małe SYNTETYCZNE pliki o schemacie Olist, z celowo wstawionymi błędami. Służą tylko testom."""
-
 import sys
 from pathlib import Path
 
@@ -9,14 +7,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.data import RAW_FILES, load_raw, prepare  # noqa: E402
+from src.data import RAW_FILES, load_raw, prepare
 
 
 def make_raw(out: Path, n: int = 6000, seed: int = 7) -> None:
     rng = np.random.default_rng(seed)
     oid = [f"o{i:05d}" for i in range(n)]
     days = rng.integers(0, 600, n)
-    days[:150] = 326  # sztuczny szczyt sprzedaży jednego dnia
+    days[:150] = 326
     bought = pd.Timestamp("2017-01-05") + pd.to_timedelta(days * 86400 + rng.integers(0, 86400, n), "s")
     shipped = bought + pd.to_timedelta(rng.gamma(2, 1.5, n), "D")
     delivered = shipped + pd.to_timedelta(rng.gamma(3, 3.2, n), "D")

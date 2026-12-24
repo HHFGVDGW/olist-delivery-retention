@@ -1,5 +1,3 @@
-"""Testy: czyszczenie danych oraz zgodność zapytań SQL z niezależnym wyliczeniem w pandas."""
-
 import pandas as pd
 import pytest
 
@@ -65,7 +63,6 @@ def test_retention_matches_pandas(tables, results):
 
 
 def test_retention_keeps_full_history_when_filtered(tables):
-    """Filtr nie może zamienić kolejnego zakupu klienta w jego 'pierwszy' zakup."""
     orders, items, _ = tables
     scoped = orders.assign(in_scope=(orders["purchase_date"] >= "2017-06-01").astype(int))
     df = run_queries(scoped, items)["retention_by_cohort"]

@@ -1,12 +1,4 @@
--- Zapytania analityczne (SQLite >= 3.28). Uruchamia je src/db.py.
--- Tabele:
---   orders: 1 wiersz = 1 dostarczone zamówienie
---   items : 1 wiersz = 1 pozycja zamówienia
--- in_scope = 1 oznacza rekord spełniający filtry dashboardu (w notebooku: wszystkie).
-
-
 -- name: delay_by_state
--- Pytanie 1. Które stany odpowiadają za opóźnienia i kto je powoduje: sprzedawca czy przewoźnik?
 WITH by_state AS (
     SELECT
         customer_state,
@@ -50,8 +42,7 @@ ORDER BY late_orders DESC, customer_state;
 
 
 -- name: category_pareto
--- Pytanie 2. Które kategorie budują GMV, a w których fracht zjada największą część koszyka?
-WITH order_category AS (          -- deduplikacja: ocena zamówienia liczona raz na kategorię
+WITH order_category AS (
     SELECT
         i.category,
         i.order_key,
@@ -104,9 +95,7 @@ ORDER BY gmv_rank, category;
 
 
 -- name: retention_by_cohort
--- Pytanie 3. Czy klient, którego pierwsza dostawa się spóźniła, rzadziej wraca w ciągu :horizon dni?
--- Pomijamy klientów, których nie dało się obserwować przez pełne okno (cenzurowanie prawostronne).
-WITH numbered AS (                -- numeracja po WSZYSTKICH zamówieniach, filtry dopiero niżej
+WITH numbered AS (
     SELECT
         customer_key,
         purchase_date,
@@ -152,7 +141,6 @@ ORDER BY cohort_month, first_delivery;
 
 
 -- name: monthly_trend
--- Pytanie 4. Jak zmienia się sprzedaż miesiąc do miesiąca i czy szczyty pogarszają terminowość?
 WITH order_value AS (
     SELECT order_key, SUM(price) AS gmv
     FROM items
